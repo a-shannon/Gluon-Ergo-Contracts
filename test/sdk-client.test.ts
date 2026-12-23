@@ -495,6 +495,27 @@ describe("GluonClient: snapshot and max quotes", () => {
     expect(() => client.quoteBetaDecayMinus(chain, maxMinus + 1n)).toThrow();
   });
 
+  it("limits the maximum proton amount to the circulating supply", () => {
+    const w = setup(profile, { q: (60n * ONE) / 100n });
+    const chain = chainStateFor(w);
+    const client = new GluonClient({ deployment, nodeUrl: "http://fake" });
+    const circulating = client.snapshot(chain).protonsInCirculation;
+
+    const max = client.maxBetaDecayPlus(chain);
+    expect(max).toBe(circulating);
+    expect(() => client.quoteBetaDecayPlus(chain, circulating + 1n)).toThrowError(
+      expect.objectContaining({ code: "AMOUNT_TOO_LARGE" }),
+    );
+
+    // The user of the test world holds the whole circulating supply.
+    const tx = client.buildBetaDecayPlus(chain, {
+      protons: max,
+      userBoxes: w.user.utxos.toArray(),
+      changeAddress: w.user.address.encode(),
+    });
+    expectAccepted(w, tx, [w.user]);
+  });
+
   it("selects only needed inputs, maintains buyback last, and ensures minimum change", () => {
     const w = setup(profile);
     const chain = chainStateFor(w);

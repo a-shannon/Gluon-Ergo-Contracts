@@ -298,6 +298,9 @@ export class GluonClient {
     if (protons <= 0n) {
       throw new GluonError("AMOUNT_TOO_SMALL", "proton amount must be greater than zero");
     }
+    if (protons > snap.protonSupply) {
+      throw new GluonError("AMOUNT_TOO_LARGE", "proton amount cannot exceed the circulating supply");
+    }
 
     const result = betaDecayPlus(
       chain.state,

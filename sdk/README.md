@@ -108,7 +108,7 @@ const minusQuote = client.quoteBetaDecayMinus(chain, 100_000_000n);
 // Adjust Peg quote (when reactor is outside healthy range)
 const pegQuote = client.quoteAdjustPeg(chain);
 
-// Maximum beta decay amounts allowed by current reactor reserves and health bounds
+// Maximum beta decay amounts allowed by current reactor reserves, circulating supply and health bounds
 const maxProtons = client.maxBetaDecayPlus(chain);
 const maxNeutrons = client.maxBetaDecayMinus(chain);
 ```
@@ -163,7 +163,7 @@ Every expected error thrown by the SDK is an instance of `GluonError` with a str
 | `BOX_NOT_FOUND` | Required reactor or oracle pool box could not be found. |
 | `BUYBACK_UNAVAILABLE` | A beta decay owes an oracle fee, but no live buyback box exists. |
 | `AMOUNT_TOO_SMALL` | Action amount is zero or too small to release any tokens. |
-| `AMOUNT_TOO_LARGE` | Requested amount exceeds reactor reserves or capacity. |
+| `AMOUNT_TOO_LARGE` | Requested amount exceeds reactor reserves, capacity or the circulating supply. |
 | `INSUFFICIENT_FUNDS` | Provided user boxes cannot cover required nanoERGs, tokens, and miner/fee outputs. |
 | `INVALID_ADDRESS` | Address is not an Ergo mainnet address, or not single-signature (P2PK) where required. |
 | `UNKNOWN_DEPLOYMENT` | Deployment name not found among bundled deployments. |
