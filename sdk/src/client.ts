@@ -511,6 +511,7 @@ export class GluonClient {
       recipient: args.changeAddress,
       uiFeeKey: this.uiFeeKey,
       buyback: chain.buyback,
+      minerFee: this.minerFee,
     };
     return fissionTx(ctx, args.erg);
   }
@@ -537,6 +538,7 @@ export class GluonClient {
       recipient: args.changeAddress,
       uiFeeKey: this.uiFeeKey,
       buyback: chain.buyback,
+      minerFee: this.minerFee,
     };
     return fusionTx(ctx, args.erg);
   }
@@ -559,6 +561,7 @@ export class GluonClient {
       recipient: args.changeAddress,
       uiFeeKey: this.uiFeeKey,
       buyback: chain.buyback,
+      minerFee: this.minerFee,
     };
     return betaDecayPlusTx(ctx, args.protons);
   }
@@ -581,6 +584,7 @@ export class GluonClient {
       recipient: args.changeAddress,
       uiFeeKey: this.uiFeeKey,
       buyback: chain.buyback,
+      minerFee: this.minerFee,
     };
     return betaDecayMinusTx(ctx, args.neutrons);
   }
@@ -604,6 +608,7 @@ export class GluonClient {
       recipient: args.changeAddress,
       uiFeeKey: this.uiFeeKey,
       buyback: chain.buyback,
+      minerFee: this.minerFee,
     };
     return adjustPegTx(ctx);
   }
@@ -635,6 +640,7 @@ export class GluonClient {
       recipient: args.changeAddress,
       uiFeeKey: this.uiFeeKey,
       buyback: chain.buyback,
+      minerFee: this.minerFee,
     };
     return updateTreasuryTx(ctx, newTreasuryPk);
   }

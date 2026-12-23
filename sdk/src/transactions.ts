@@ -39,6 +39,8 @@ export interface TxContext {
   uiFeeKey?: string;
   /** The oracle buyback box. A beta decay that owes an oracle fee spends it as its last input. */
   buyback?: Box<Amount>;
+  /** Miner fee in nanoERG. Defaults to Fleet's RECOMMENDED_MIN_FEE_VALUE. */
+  minerFee?: bigint;
 }
 
 // Oracle-core v2 buyback contracts (such as the USD oracle's DORT buyback) let anyone top them up: the
@@ -165,7 +167,7 @@ function assemble(ctx: TxContext, outputs: OutputBuilder[], lastInput?: ErgoUnsi
     .withDataFrom([ctx.oracle])
     .to(outputs)
     .sendChangeTo(ctx.recipient)
-    .payFee(RECOMMENDED_MIN_FEE_VALUE)
+    .payFee(ctx.minerFee ?? RECOMMENDED_MIN_FEE_VALUE)
     .build()
     .toEIP12Object();
   // The contract relies on input positions; make sure the builder kept them.

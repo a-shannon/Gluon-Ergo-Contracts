@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ErgoAddress, Network, SAFE_MIN_BOX_VALUE } from "@fleet-sdk/core";
+import { ErgoAddress, FEE_CONTRACT, Network, SAFE_MIN_BOX_VALUE } from "@fleet-sdk/core";
 import { GluonClient } from "../sdk/src/client.ts";
 import type { ChainState, GluonDeployment } from "../sdk/src/types.ts";
 import { GluonError } from "../sdk/src/errors.ts";
@@ -249,6 +249,35 @@ describe("GluonClient: transaction building & contract execution on mock chain",
         // Output paying UI fee exists prior to mockchain execution
         expect(tx.outputs.some((o) => o.ergoTree === w.ui.ergoTree)).toBe(true);
         expectAccepted(w, tx, [w.user]);
+      });
+
+      it("pays the configured miner fee in every transaction", () => {
+        const minerFee = 2_000_000n;
+        const client = new GluonClient({ deployment, nodeUrl: "http://fake-node:9053", minerFee });
+        const w = setup(profile);
+        const chain = chainStateFor(w);
+        const user = { userBoxes: w.user.utxos.toArray(), changeAddress: w.user.address.encode() };
+        const treasury = { userBoxes: w.treasury.utxos.toArray(), changeAddress: w.treasury.address.encode() };
+        const newTreasuryAddress = w.chain.newParty("new_treasury").address.encode();
+        const unhealthy = setup(profile, { q: (120n * ONE) / 100n });
+
+        const txs = {
+          fission: client.buildFission(chain, { erg: 10_000_000n, ...user }),
+          fusion: client.buildFusion(chain, { erg: 10_000_000n, ...user }),
+          betaDecayPlus: client.buildBetaDecayPlus(chain, { protons: 10_000_000n, ...user }),
+          betaDecayMinus: client.buildBetaDecayMinus(chain, { neutrons: 10_000_000n, ...user }),
+          updateTreasury: client.buildUpdateTreasury(chain, { newTreasuryAddress, ...treasury }),
+          adjustPeg: client.buildAdjustPeg(chainStateFor(unhealthy), {
+            userBoxes: unhealthy.user.utxos.toArray(),
+            changeAddress: unhealthy.user.address.encode(),
+          }),
+        };
+
+        for (const [action, tx] of Object.entries(txs)) {
+          const fees = tx.outputs.filter((o) => o.ergoTree === FEE_CONTRACT).map((o) => BigInt(o.value));
+          expect(fees, action).toEqual([minerFee]);
+        }
+        expectAccepted(w, txs.fission, [w.user]);
       });
     });
   }
